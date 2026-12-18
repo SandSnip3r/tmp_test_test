@@ -6,7 +6,7 @@
 
 | Field | Value |
 | :--- | :--- |
-| **Status** | `setup` |
+| **Status** | `active` |
 | **Round / Turn** | Round 1, Turn 1 |
 | **Current Turn** | 👉 **SandSnip3r** (`@SandSnip3r`) |
 | **Current Judge (Rule 208)** | ⚖️ **stone-victor-p** (`@stone-victor-p`) |

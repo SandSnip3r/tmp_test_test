@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-12-18T01:25:05Z",
+  "generated_at": "2026-12-18T01:25:40Z",
   "state": {
     "game_name": "Vidya Nomic",
-    "status": "setup",
-    "turn_order_randomized": false,
+    "status": "active",
+    "turn_order_randomized": true,
     "winner": null,
     "round": 1,
     "turn_number": 1,
