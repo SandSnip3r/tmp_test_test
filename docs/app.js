@@ -541,9 +541,11 @@
       diffHtml = `<div class="diff-box"><div class="diff-old">− Rule ${pr.targetNumber}: ${esc(pr.oldText)}</div><div class="diff-new">+ Rule ${editedNum}: ${esc(pr.newText)}</div></div>`;
     } else if (pr.action === "transmute") {
       diffHtml = `<div class="diff-box"><div class="diff-old">− Rule ${pr.targetNumber} (${esc(pr.oldMutability)})</div><div class="diff-new">+ Rule ${editedNum} (${esc(pr.newMutability)}): ${esc(pr.newText)}</div></div>`;
-    } else if (pr.html_url) {
-      diffHtml = `<p style="font-size:13px;"><a href="${esc(pr.html_url)}" target="_blank" rel="noopener">View full proposal details ↗</a></p>`;
     }
+
+    const rationaleHtml = pr.rationale
+      ? `<p style="margin:0 0 10px;font-size:13.5px;"><em>${esc(pr.rationale)}</em></p>`
+      : "";
 
     const ayesCount = activePlayers.filter((p) => pr.votes[p.github] === "aye").length;
     const reqAyes = pr.required_ayes ?? activePlayers.length;
@@ -597,6 +599,7 @@
         <p style="margin:0 0 10px;font-size:13px;color:var(--text-muted);">
           Proposed by <strong>@${esc(pr.author)}</strong> • <strong>${ayesCount} of ${reqAyes}</strong> Aye votes needed to pass (all ${activePlayers.length} players must vote).
         </p>
+        ${rationaleHtml}
         ${diffHtml}
         <div class="table-wrap" style="margin-top:12px;">
           <table>

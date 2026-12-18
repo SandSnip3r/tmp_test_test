@@ -23,6 +23,33 @@
     return btoa(bin);
   }
 
+  function parseRuleMarkdown(raw) {
+    const text = (raw || "").trim();
+    const match = text.match(/^---\s*\r?\n([\s\S]*?)\r?\n---\s*\r?\n([\s\S]*)$/);
+    if (!match) return { metadata: {}, body: text };
+    const metadata = {};
+    for (const line of match[1].split(/\r?\n/)) {
+      const idx = line.indexOf(":");
+      if (idx === -1) continue;
+      const k = line.slice(0, idx).trim();
+      const v = line.slice(idx + 1).trim();
+      metadata[k] = /^\d+$/.test(v) ? Number(v) : v;
+    }
+    return { metadata, body: match[2].trim() };
+  }
+
+  function cleanRationale(body) {
+    return (body || "").replace(/^\*\*Action:\*\*[^\n]*\n*/i, "").trim();
+  }
+
+  function isHumanComment(body) {
+    const txt = (body || "").trim();
+    if (!txt) return false;
+    if (txt.includes("<!-- nomic-")) return false;
+    if (/^\/(vote|score|approve-score)\b/i.test(txt)) return false;
+    return true;
+  }
+
   class GitHubBackend {
     constructor() {
       this.mode = "github";
@@ -135,28 +162,29 @@
             (p) => p.user && p.user.login.toLowerCase() === curPlayer.github.toLowerCase()
           );
           if (match) {
-            const [comments, reviews] = await Promise.all([
+            const [comments, reviews, files] = await Promise.all([
               this._api("GET", `/issues/${match.number}/comments?per_page=100`),
               this._api("GET", `/pulls/${match.number}/reviews?per_page=100`),
+              this._api("GET", `/pulls/${match.number}/files?per_page=30`),
             ]);
             const votes = this._tallyFromGitHub(players, match.user.login, reviews, comments);
             const validationComment = comments.find((c) => (c.body || "").includes("<!-- nomic-validation -->"));
             const prMode = (match.labels || []).some((l) => l.name === "requires-unanimity")
               ? "unanimous"
               : votingMode;
+            const ruleDiff = await this._extractRuleDiff(files, match.head?.sha, bundle.rules);
             openPr = {
               number: match.number,
               proposal_number: state.next_proposal_number,
               title: match.title,
-              rationale: match.body || "",
+              rationale: cleanRationale(match.body),
               author: match.user.login,
-              html_url: match.html_url,
-              action: "github_pr",
+              ...ruleDiff,
               voting_mode: prMode,
               required_ayes: calcRequired(prMode),
               votes,
               comments: comments
-                .filter((c) => !(c.body || "").includes("<!-- nomic-"))
+                .filter((c) => isHumanComment(c.body))
                 .map((c) => ({ user: c.user.login, body: c.body, created_at: c.created_at })),
               validationMarkdown: validationComment ? validationComment.body : null,
             };
@@ -173,7 +201,7 @@
             `/issues/${state.pending_turn.pr_number}/comments?per_page=100`
           );
           state.pending_turn.comments = comments
-            .filter((c) => !(c.body || "").includes("<!-- nomic-"))
+            .filter((c) => isHumanComment(c.body))
             .map((c) => ({ user: c.user.login, body: c.body, created_at: c.created_at }));
         } catch (_err) {
           state.pending_turn.comments = state.pending_turn.comments || [];
@@ -190,6 +218,67 @@
         requiredAyes,
         openPr,
         repo: this.repo,
+      };
+    }
+
+    async _fetchRawFile(filePath, ref) {
+      const headers = {
+        Accept: "application/vnd.github.raw+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+      };
+      if (this.token) headers.Authorization = `Bearer ${this.token}`;
+      const res = await fetch(
+        `https://api.github.com/repos/${this.repo}/contents/${filePath}?ref=${encodeURIComponent(ref)}`,
+        { cache: "no-store", headers }
+      );
+      if (!res.ok) return "";
+      return res.text();
+    }
+
+    async _extractRuleDiff(files, headSha, baseRules) {
+      const ruleFile = (files || []).find((f) => /^game\/rules\/\d+\.md$/.test(f.filename));
+      if (!ruleFile) return { action: "unknown" };
+      const numMatch = ruleFile.filename.match(/^game\/rules\/(\d+)\.md$/);
+      const num = numMatch ? Number(numMatch[1]) : null;
+      const existing = (baseRules || []).find((r) => r.number === num) || null;
+
+      if (ruleFile.status === "removed") {
+        return {
+          action: "repeal",
+          targetNumber: num,
+          oldText: existing ? existing.body || existing.one_line : "",
+        };
+      }
+
+      const raw = headSha ? await this._fetchRawFile(ruleFile.filename, headSha) : "";
+      const parsed = parseRuleMarkdown(raw);
+
+      if (ruleFile.status === "added") {
+        return {
+          action: "enact",
+          targetNumber: num,
+          newText: parsed.body,
+        };
+      }
+
+      const oldMut = existing ? existing.mutability : "mutable";
+      const newMut = parsed.metadata.mutability || oldMut;
+      const oldBody = existing ? existing.body || existing.one_line : "";
+      if (oldMut !== newMut && parsed.body.trim() === oldBody.trim()) {
+        return {
+          action: "transmute",
+          targetNumber: num,
+          oldMutability: oldMut,
+          newMutability: newMut,
+          oldText: oldBody,
+          newText: parsed.body,
+        };
+      }
+      return {
+        action: "amend",
+        targetNumber: num,
+        oldText: oldBody,
+        newText: parsed.body,
       };
     }
 
