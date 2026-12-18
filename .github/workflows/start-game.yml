@@ -1,0 +1,31 @@
+name: Start Game (One-Time Fair Turn Order)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'game/state.json'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nomic-game-state
+  cancel-in-progress: false
+
+jobs:
+  randomize-turn-order:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main branch
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Run one-time fair Python turn-order randomization
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 scripts/start_game.py --push

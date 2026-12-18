@@ -1,0 +1,41 @@
+name: Score Proposal & Approval
+
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: nomic-game-state
+  cancel-in-progress: false
+
+jobs:
+  score-vote:
+    if: >-
+      contains(github.event.comment.body, '/score') ||
+      contains(github.event.comment.body, '/approve-score')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main branch (trusted code)
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Process score proposal or approval
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          COMMENT_AUTHOR: ${{ github.event.comment.user.login }}
+          COMMENT_BODY: ${{ github.event.comment.body }}
+        run: |
+          python3 scripts/score_vote.py \
+            --issue-number "${ISSUE_NUMBER}" \
+            --comment-author "${COMMENT_AUTHOR}" \
+            --comment-body "${COMMENT_BODY}" \
+            --push \
+            --post-comment

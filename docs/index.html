@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vidya Nomic</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Sandbox Bar (shown in Local Mock Mode) -->
+  <div id="mock-banner" class="mock-banner hidden">
+    <div class="mock-banner-inner">
+      <div>
+        <strong>🧪 Local Sandbox</strong>
+        <span style="opacity:.85;"> — Simulated Players &amp; Dice</span>
+      </div>
+      <div class="mock-switcher">
+        <span style="opacity:.8;font-size:12px;">Act as:</span>
+        <span id="mock-player-pills"></span>
+        <button id="btn-readme-preview" class="pill-btn" type="button">📄 README</button>
+        <button id="btn-mock-reset" class="pill-btn" type="button">↺ Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sticky Top Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span style="font-size:24px;">🎲</span>
+        <div>
+          <h1 id="game-title">Vidya Nomic</h1>
+          <div id="game-subtitle" class="sub">Loading game state…</div>
+        </div>
+      </div>
+      <div class="user-pill">
+        <button id="btn-refresh" class="btn btn-ghost btn-sm" type="button" title="Refresh">↻</button>
+        <button id="btn-login" class="btn btn-primary btn-sm" type="button">🔑 Log in</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="container">
+    <div id="tab-play"></div>
+    <div id="tab-history" class="hidden"></div>
+  </main>
+
+  <!-- Mobile Bottom Navigation -->
+  <nav class="bottom-nav">
+    <div class="bottom-nav-inner">
+      <button class="nav-tab active" data-tab="play" type="button">
+        <span class="icon">🎲</span><span>Game &amp; Rules</span>
+      </button>
+      <button class="nav-tab" data-tab="history" type="button">
+        <span class="icon">🕰️</span><span>History</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Submit Proposal Modal -->
+  <div id="proposal-modal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="card-header">
+        <h3 id="proposal-modal-title" class="card-title">🚀 Submit Proposal</h3>
+        <button id="btn-close-proposal" class="btn btn-ghost btn-sm" type="button">✕</button>
+      </div>
+      <div id="proposal-modal-preview" style="margin-bottom:12px;"></div>
+      <div class="field">
+        <label for="modal-prop-title">Proposal Title</label>
+        <input id="modal-prop-title" type="text" placeholder="Short summary of your rule-change" />
+      </div>
+      <div class="field">
+        <label for="modal-prop-rationale">Rationale / Note for Other Players (optional)</label>
+        <textarea id="modal-prop-rationale" style="min-height:76px;" placeholder="Explain why everyone should vote Aye…"></textarea>
+      </div>
+      <div class="btn-row">
+        <button id="btn-cancel-proposal" class="btn btn-ghost" type="button">Cancel</button>
+        <button id="btn-confirm-proposal" class="btn btn-primary" style="flex:1;" type="button">🚀 Submit Proposal</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Login Modal -->
+  <div id="login-modal" class="modal-backdrop hidden">
+    <div class="modal">
+      <div class="card-header">
+        <h3 class="card-title">🔑 Log in</h3>
+        <button id="btn-close-login" class="btn btn-ghost btn-sm" type="button">✕</button>
+      </div>
+      <div id="login-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- README Preview Modal (Mock Mode) -->
+  <div id="readme-modal" class="modal-backdrop hidden">
+    <div class="modal" style="max-width:640px;">
+      <div class="card-header">
+        <h3 class="card-title">📄 Live Generated README.md</h3>
+        <button id="btn-close-readme" class="btn btn-ghost btn-sm" type="button">✕</button>
+      </div>
+      <pre id="readme-preview-content" class="readme-preview"></pre>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="./mock_engine.js"></script>
+  <script src="./github_backend.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

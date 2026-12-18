@@ -1,0 +1,178 @@
+{
+  "generated_at": "2026-12-18T01:25:05Z",
+  "state": {
+    "game_name": "Vidya Nomic",
+    "status": "setup",
+    "turn_order_randomized": false,
+    "winner": null,
+    "round": 1,
+    "turn_number": 1,
+    "current_turn_index": 0,
+    "next_proposal_number": 301,
+    "last_processed_pr": null,
+    "pending_turn": null,
+    "players": [
+      {
+        "name": "SandSnip3r",
+        "github": "SandSnip3r",
+        "points": 0,
+        "active": true
+      },
+      {
+        "name": "stone-victor-p",
+        "github": "stone-victor-p",
+        "points": 0,
+        "active": true
+      }
+    ],
+    "config": {
+      "dice_count": 1,
+      "dice_sides": 6,
+      "win_points": 100,
+      "unanimity_rounds": 2,
+      "auto_renumber_on_amend": false,
+      "auto_resolve_pr": true
+    },
+    "history": []
+  },
+  "current_judge": {
+    "name": "stone-victor-p",
+    "github": "stone-victor-p",
+    "points": 0,
+    "active": true
+  },
+  "rules": [
+    {
+      "number": 101,
+      "mutability": "immutable",
+      "body": "All players must follow all rules currently in effect. The game begins with Immutable Rules 101\u2013108 and Mutable Rules 201\u2013208.",
+      "one_line": "All players must follow all rules currently in effect. The game begins with Immutable Rules 101\u2013108 and Mutable Rules 201\u2013208.",
+      "filename": "101.md",
+      "metadata": {}
+    },
+    {
+      "number": 102,
+      "mutability": "immutable",
+      "body": "A rule-change is one of the following: adding a new mutable rule, editing a mutable rule, removing a mutable rule, or changing a rule's status between immutable and mutable (transmutation). All newly added rules begin as mutable, and immutable rules cannot be edited or removed until they are transmuted to mutable.",
+      "one_line": "A rule-change is one of the following: adding a new mutable rule, editing a mutable rule, removing a mutable rule, or changing a rule's status between immutable and mutable (transmutation). All newly added rules begin as mutable, and immutable rules cannot be edited or removed until they are transmuted to mutable.",
+      "filename": "102.md",
+      "metadata": {}
+    },
+    {
+      "number": 103,
+      "mutability": "immutable",
+      "body": "Every active player has one vote and must vote Aye or Nay on every proposed rule-change. A rule-change takes effect the moment its vote completes and may never apply retroactively.",
+      "one_line": "Every active player has one vote and must vote Aye or Nay on every proposed rule-change. A rule-change takes effect the moment its vote completes and may never apply retroactively.",
+      "filename": "103.md",
+      "metadata": {}
+    },
+    {
+      "number": 104,
+      "mutability": "immutable",
+      "body": "Changing an immutable rule into a mutable rule requires a unanimous Aye vote from all active players and must be stated explicitly in the proposal.",
+      "one_line": "Changing an immutable rule into a mutable rule requires a unanimous Aye vote from all active players and must be stated explicitly in the proposal.",
+      "filename": "104.md",
+      "metadata": {}
+    },
+    {
+      "number": 105,
+      "mutability": "immutable",
+      "body": "Newly added rules receive the next sequential number starting at 301. Editing or transmuting an existing rule keeps its original rule number.",
+      "one_line": "Newly added rules receive the next sequential number starting at 301. Editing or transmuting an existing rule keeps its original rule number.",
+      "filename": "105.md",
+      "metadata": {}
+    },
+    {
+      "number": 106,
+      "mutability": "immutable",
+      "body": "In a conflict between an immutable rule and a mutable rule, the immutable rule takes precedence. Between two rules of the same type, the lower-numbered rule takes precedence unless one explicitly states that it overrides or defers to the other.",
+      "one_line": "In a conflict between an immutable rule and a mutable rule, the immutable rule takes precedence. Between two rules of the same type, the lower-numbered rule takes precedence unless one explicitly states that it overrides or defers to the other.",
+      "filename": "106.md",
+      "metadata": {}
+    },
+    {
+      "number": 107,
+      "mutability": "immutable",
+      "body": "Winning the game must always be defined as reaching a target number of points (though the target number and how points are earned or lost may be changed). There must always be at least one mutable rule in effect.",
+      "one_line": "Winning the game must always be defined as reaching a target number of points (though the target number and how points are earned or lost may be changed). There must always be at least one mutable rule in effect.",
+      "filename": "107.md",
+      "metadata": {}
+    },
+    {
+      "number": 108,
+      "mutability": "immutable",
+      "body": "Rules may reference or modify themselves and the rules governing rule-changes. Anything not prohibited or regulated by the rules is allowed, except changing the rules themselves, which is only allowed as permitted by the rules.",
+      "one_line": "Rules may reference or modify themselves and the rules governing rule-changes. Anything not prohibited or regulated by the rules is allowed, except changing the rules themselves, which is only allowed as permitted by the rules.",
+      "filename": "108.md",
+      "metadata": {}
+    },
+    {
+      "number": 201,
+      "mutability": "mutable",
+      "body": "Before the game begins, turn order is randomly determined once. Players take turns in that fixed order without skipping turns, and all players start with 0 points.",
+      "one_line": "Before the game begins, turn order is randomly determined once. Players take turns in that fixed order without skipping turns, and all players start with 0 points.",
+      "filename": "201.md",
+      "metadata": {}
+    },
+    {
+      "number": 202,
+      "mutability": "mutable",
+      "body": "Each turn has three steps in order:\n1. Propose one rule-change and have all active players vote on it.\n2. Roll one six-sided die and add the result to your score.\n3. Finalize updated scores: any player may propose the new scores for all players (auto-approving their own proposal), players may approve one or more score proposals, and the first score proposal to receive unanimous approval from all active players is immediately applied, ending the turn.",
+      "one_line": "Each turn has three steps in order: 1. Propose one rule-change and have all active players vote on it. 2. Roll one six-sided die and add the result to your score. 3. Finalize updated scores: any player may propose the new scores for all players (auto-approving their own proposal), players may approve one or more score proposals, and the first score proposal to receive unanimous approval from all active players is immediately applied, ending the turn.",
+      "filename": "202.md",
+      "metadata": {}
+    },
+    {
+      "number": 203,
+      "mutability": "mutable",
+      "body": "During the first two complete rounds of turns, a proposed rule-change passes if and only if it receives a unanimous Aye vote from all active players.",
+      "one_line": "During the first two complete rounds of turns, a proposed rule-change passes if and only if it receives a unanimous Aye vote from all active players.",
+      "filename": "203.md",
+      "metadata": {
+        "active_rounds_max": 2
+      }
+    },
+    {
+      "number": 204,
+      "mutability": "mutable",
+      "body": "After the first two complete rounds of turns, a proposed rule-change passes if it receives a simple majority (more Ayes than Nays) of votes from active players.",
+      "one_line": "After the first two complete rounds of turns, a proposed rule-change passes if it receives a simple majority (more Ayes than Nays) of votes from active players.",
+      "filename": "204.md",
+      "metadata": {
+        "active_rounds_min": 3
+      }
+    },
+    {
+      "number": 205,
+      "mutability": "mutable",
+      "body": "Once rule-changes can pass without unanimity, any player who votes Nay on a passing rule-change earns 10 points. Whenever a proposed rule-change is defeated, the player who proposed it loses 10 points.",
+      "one_line": "Once rule-changes can pass without unanimity, any player who votes Nay on a passing rule-change earns 10 points. Whenever a proposed rule-change is defeated, the player who proposed it loses 10 points.",
+      "filename": "205.md",
+      "metadata": {}
+    },
+    {
+      "number": 206,
+      "mutability": "mutable",
+      "body": "The first player to reach 100 points wins the game.",
+      "one_line": "The first player to reach 100 points wins the game.",
+      "filename": "206.md",
+      "metadata": {}
+    },
+    {
+      "number": 207,
+      "mutability": "mutable",
+      "body": "Players may openly discuss and debate current or future proposals.",
+      "one_line": "Players may openly discuss and debate current or future proposals.",
+      "filename": "207.md",
+      "metadata": {}
+    },
+    {
+      "number": 208,
+      "mutability": "mutable",
+      "body": "If players disagree about how to interpret or apply a rule, the player immediately preceding the active player acts as Judge and decides the question. A Judge's decision may be overruled only by a unanimous vote of all other active players before the next turn begins. If the rules ever make play impossible, the first player unable to complete a turn wins.",
+      "one_line": "If players disagree about how to interpret or apply a rule, the player immediately preceding the active player acts as Judge and decides the question. A Judge's decision may be overruled only by a unanimous vote of all other active players before the next turn begins. If the rules ever make play impossible, the first player unable to complete a turn wins.",
+      "filename": "208.md",
+      "metadata": {}
+    }
+  ]
+}

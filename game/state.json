@@ -1,0 +1,35 @@
+{
+  "game_name": "Vidya Nomic",
+  "status": "setup",
+  "turn_order_randomized": false,
+  "winner": null,
+  "round": 1,
+  "turn_number": 1,
+  "current_turn_index": 0,
+  "next_proposal_number": 301,
+  "last_processed_pr": null,
+  "pending_turn": null,
+  "players": [
+    {
+      "name": "SandSnip3r",
+      "github": "SandSnip3r",
+      "points": 0,
+      "active": true
+    },
+    {
+      "name": "stone-victor-p",
+      "github": "stone-victor-p",
+      "points": 0,
+      "active": true
+    }
+  ],
+  "config": {
+    "dice_count": 1,
+    "dice_sides": 6,
+    "win_points": 100,
+    "unanimity_rounds": 2,
+    "auto_renumber_on_amend": false,
+    "auto_resolve_pr": true
+  },
+  "history": []
+}
