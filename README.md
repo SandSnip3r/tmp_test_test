@@ -2,11 +2,13 @@
 
 > *The entire state of this Nomic game lives on this page.*
 
+> 🧮 **Awaiting Score Agreement (Turn 1):** Proposal #301 was **adopted** and rolled 🎲 **3**. (0 score proposal(s) open — first unanimous proposal advances the turn.)
+
 ## 📊 Current Game State
 
 | Field | Value |
 | :--- | :--- |
-| **Status** | `active` |
+| **Status** | `awaiting_score` |
 | **Round / Turn** | Round 1, Turn 1 |
 | **Current Turn** | 👉 **SandSnip3r** (`@SandSnip3r`) |
 | **Current Judge (Rule 208)** | ⚖️ **stone-victor-p** (`@stone-victor-p`) |
@@ -39,7 +41,7 @@
 - **107.** Winning the game must always be defined as reaching a target number of points (though the target number and how points are earned or lost may be changed). There must always be at least one mutable rule in effect.
 - **108.** Rules may reference or modify themselves and the rules governing rule-changes. Anything not prohibited or regulated by the rules is allowed, except changing the rules themselves, which is only allowed as permitted by the rules.
 
-### ✏️ Mutable Rules (8)
+### ✏️ Mutable Rules (9)
 
 - **201.** Before the game begins, turn order is randomly determined once. Players take turns in that fixed order without skipping turns, and all players start with 0 points.
 - **202.** Each turn has three steps in order: 1. Propose one rule-change and have all active players vote on it. 2. Roll one six-sided die and add the result to your score. 3. Finalize updated scores: any player may propose the new scores for all players (auto-approving their own proposal), players may approve one or more score proposals, and the first score proposal to receive unanimous approval from all active players is immediately applied, ending the turn.
@@ -49,6 +51,7 @@
 - **206.** The first player to reach 100 points wins the game.
 - **207.** Players may openly discuss and debate current or future proposals.
 - **208.** If players disagree about how to interpret or apply a rule, the player immediately preceding the active player acts as Judge and decides the question. A Judge's decision may be overruled only by a unanimous vote of all other active players before the next turn begins. If the rules ever make play impossible, the first player unable to complete a turn wins.
+- **301.** On Tuesdays, points are doubled
 
 ## 🕰️ Turn History & Dice Log
 

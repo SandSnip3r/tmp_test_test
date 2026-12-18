@@ -1,16 +1,37 @@
 {
-  "generated_at": "2026-12-18T01:25:40Z",
+  "generated_at": "2026-12-18T01:41:00Z",
   "state": {
     "game_name": "Vidya Nomic",
-    "status": "active",
+    "status": "awaiting_score",
     "turn_order_randomized": true,
     "winner": null,
     "round": 1,
     "turn_number": 1,
     "current_turn_index": 0,
-    "next_proposal_number": 301,
-    "last_processed_pr": null,
-    "pending_turn": null,
+    "next_proposal_number": 302,
+    "last_processed_pr": 1,
+    "pending_turn": {
+      "turn": 1,
+      "round": 1,
+      "proposal_number": 301,
+      "pr_number": 1,
+      "pr_title": "Add Rule 301",
+      "proposer": "SandSnip3r",
+      "proposer_name": "SandSnip3r",
+      "outcome": "adopted",
+      "voting_mode": "unanimous",
+      "votes": {
+        "SandSnip3r": "aye",
+        "stone-victor-p": "aye"
+      },
+      "dice_rolls": [
+        3
+      ],
+      "dice_total": 3,
+      "renumber_notes": [],
+      "score_proposals": [],
+      "timestamp": "2026-12-18T01:41:00Z"
+    },
     "players": [
       {
         "name": "SandSnip3r",
@@ -172,6 +193,14 @@
       "body": "If players disagree about how to interpret or apply a rule, the player immediately preceding the active player acts as Judge and decides the question. A Judge's decision may be overruled only by a unanimous vote of all other active players before the next turn begins. If the rules ever make play impossible, the first player unable to complete a turn wins.",
       "one_line": "If players disagree about how to interpret or apply a rule, the player immediately preceding the active player acts as Judge and decides the question. A Judge's decision may be overruled only by a unanimous vote of all other active players before the next turn begins. If the rules ever make play impossible, the first player unable to complete a turn wins.",
       "filename": "208.md",
+      "metadata": {}
+    },
+    {
+      "number": 301,
+      "mutability": "mutable",
+      "body": "On Tuesdays, points are doubled",
+      "one_line": "On Tuesdays, points are doubled",
+      "filename": "301.md",
       "metadata": {}
     }
   ]

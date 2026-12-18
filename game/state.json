@@ -1,14 +1,35 @@
 {
   "game_name": "Vidya Nomic",
-  "status": "active",
+  "status": "awaiting_score",
   "turn_order_randomized": true,
   "winner": null,
   "round": 1,
   "turn_number": 1,
   "current_turn_index": 0,
-  "next_proposal_number": 301,
-  "last_processed_pr": null,
-  "pending_turn": null,
+  "next_proposal_number": 302,
+  "last_processed_pr": 1,
+  "pending_turn": {
+    "turn": 1,
+    "round": 1,
+    "proposal_number": 301,
+    "pr_number": 1,
+    "pr_title": "Add Rule 301",
+    "proposer": "SandSnip3r",
+    "proposer_name": "SandSnip3r",
+    "outcome": "adopted",
+    "voting_mode": "unanimous",
+    "votes": {
+      "SandSnip3r": "aye",
+      "stone-victor-p": "aye"
+    },
+    "dice_rolls": [
+      3
+    ],
+    "dice_total": 3,
+    "renumber_notes": [],
+    "score_proposals": [],
+    "timestamp": "2026-12-18T01:41:00Z"
+  },
   "players": [
     {
       "name": "SandSnip3r",
