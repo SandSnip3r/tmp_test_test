@@ -2,7 +2,7 @@
 
 > *The entire state of this Nomic game lives on this page.*
 
-> 🧮 **Awaiting Score Agreement (Turn 1):** Proposal #301 was **adopted** and rolled 🎲 **3**. (0 score proposal(s) open — first unanimous proposal advances the turn.)
+> 🧮 **Awaiting Score Agreement (Turn 1):** Proposal #301 was **adopted** and rolled 🎲 **3**. (1 score proposal(s) open — first unanimous proposal advances the turn.)
 
 ## 📊 Current Game State
 

@@ -27,7 +27,21 @@
     ],
     "dice_total": 3,
     "renumber_notes": [],
-    "score_proposals": [],
+    "score_proposals": [
+      {
+        "id": 1,
+        "author": "stone-victor-p",
+        "scores": {
+          "SandSnip3r": 3,
+          "stone-victor-p": 0
+        },
+        "justification": "",
+        "approvals": [
+          "stone-victor-p"
+        ],
+        "timestamp": "2026-12-18T01:43:53Z"
+      }
+    ],
     "timestamp": "2026-12-18T01:41:00Z"
   },
   "players": [
