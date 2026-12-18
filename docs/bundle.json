@@ -1,56 +1,21 @@
 {
-  "generated_at": "2026-12-18T01:43:53Z",
+  "generated_at": "2026-12-18T17:18:11Z",
   "state": {
     "game_name": "Vidya Nomic",
-    "status": "awaiting_score",
+    "status": "active",
     "turn_order_randomized": true,
     "winner": null,
     "round": 1,
-    "turn_number": 1,
-    "current_turn_index": 0,
+    "turn_number": 2,
+    "current_turn_index": 1,
     "next_proposal_number": 302,
     "last_processed_pr": 1,
-    "pending_turn": {
-      "turn": 1,
-      "round": 1,
-      "proposal_number": 301,
-      "pr_number": 1,
-      "pr_title": "Add Rule 301",
-      "proposer": "SandSnip3r",
-      "proposer_name": "SandSnip3r",
-      "outcome": "adopted",
-      "voting_mode": "unanimous",
-      "votes": {
-        "SandSnip3r": "aye",
-        "stone-victor-p": "aye"
-      },
-      "dice_rolls": [
-        3
-      ],
-      "dice_total": 3,
-      "renumber_notes": [],
-      "score_proposals": [
-        {
-          "id": 1,
-          "author": "stone-victor-p",
-          "scores": {
-            "SandSnip3r": 3,
-            "stone-victor-p": 0
-          },
-          "justification": "",
-          "approvals": [
-            "stone-victor-p"
-          ],
-          "timestamp": "2026-12-18T01:43:53Z"
-        }
-      ],
-      "timestamp": "2026-12-18T01:41:00Z"
-    },
+    "pending_turn": null,
     "players": [
       {
         "name": "SandSnip3r",
         "github": "SandSnip3r",
-        "points": 0,
+        "points": 3,
         "active": true
       },
       {
@@ -68,12 +33,44 @@
       "auto_renumber_on_amend": false,
       "auto_resolve_pr": true
     },
-    "history": []
+    "history": [
+      {
+        "turn": 1,
+        "round": 1,
+        "proposal_number": 301,
+        "pr_number": 1,
+        "pr_title": "Add Rule 301",
+        "proposer": "SandSnip3r",
+        "proposer_name": "SandSnip3r",
+        "outcome": "adopted",
+        "voting_mode": "unanimous",
+        "votes": {
+          "SandSnip3r": "aye",
+          "stone-victor-p": "aye"
+        },
+        "dice_rolls": [
+          3
+        ],
+        "dice_total": 3,
+        "point_deltas": {
+          "SandSnip3r": 3
+        },
+        "resulting_scores": {
+          "SandSnip3r": 3,
+          "stone-victor-p": 0
+        },
+        "score_proposal_id": 1,
+        "score_proposal_author": "stone-victor-p",
+        "score_justification": "",
+        "renumber_notes": [],
+        "timestamp": "2026-12-18T17:18:11Z"
+      }
+    ]
   },
   "current_judge": {
-    "name": "stone-victor-p",
-    "github": "stone-victor-p",
-    "points": 0,
+    "name": "SandSnip3r",
+    "github": "SandSnip3r",
+    "points": 3,
     "active": true
   },
   "rules": [

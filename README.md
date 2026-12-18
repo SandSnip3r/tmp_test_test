@@ -2,16 +2,14 @@
 
 > *The entire state of this Nomic game lives on this page.*
 
-> 🧮 **Awaiting Score Agreement (Turn 1):** Proposal #301 was **adopted** and rolled 🎲 **3**. (1 score proposal(s) open — first unanimous proposal advances the turn.)
-
 ## 📊 Current Game State
 
 | Field | Value |
 | :--- | :--- |
-| **Status** | `awaiting_score` |
-| **Round / Turn** | Round 1, Turn 1 |
-| **Current Turn** | 👉 **SandSnip3r** (`@SandSnip3r`) |
-| **Current Judge (Rule 208)** | ⚖️ **stone-victor-p** (`@stone-victor-p`) |
+| **Status** | `active` |
+| **Round / Turn** | Round 1, Turn 2 |
+| **Current Turn** | 👉 **stone-victor-p** (`@stone-victor-p`) |
+| **Current Judge (Rule 208)** | ⚖️ **SandSnip3r** (`@SandSnip3r`) |
 | **Votes Required to Pass** | 2/2 Aye — Unanimous (Rounds 1–2, Rule 203) |
 | **Win Condition** | `100` points (Rule 206) |
 
@@ -19,8 +17,8 @@
 
 | Turn | Player | Points | Progress |
 | :---: | :--- | ---: | :--- |
-| 👉 | **SandSnip3r** (`@SandSnip3r`) | **0** | `░░░░░░░░░░` 0/100 |
-|  | **stone-victor-p** (`@stone-victor-p`) | **0** | `░░░░░░░░░░` 0/100 |
+|  | **SandSnip3r** (`@SandSnip3r`) | **3** | `░░░░░░░░░░` 3/100 |
+| 👉 | **stone-victor-p** (`@stone-victor-p`) | **0** | `░░░░░░░░░░` 0/100 |
 
 ## 🎮 How to Play
 
@@ -55,4 +53,6 @@
 
 ## 🕰️ Turn History & Dice Log
 
-*No turns completed yet.*
+| Turn | Proposal | Proposer | Outcome | Votes | Die Roll | Point Changes |
+| :---: | :--- | :--- | :---: | :--- | :---: | :--- |
+| 1 | Add Rule 301 | `@SandSnip3r` | ✅ Adopted | `@SandSnip3r`:👍, `@stone-victor-p`:👍 | 🎲 3 | `@SandSnip3r` +3 |
