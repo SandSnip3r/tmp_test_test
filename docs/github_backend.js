@@ -42,8 +42,12 @@
     return (body || "").replace(/^\*\*Action:\*\*[^\n]*\n*/i, "").trim();
   }
 
-  function isHumanComment(body) {
-    const txt = (body || "").trim();
+  function isHumanComment(comment) {
+    if (!comment) return false;
+    const userType = comment.user?.type || "";
+    const login = (comment.user?.login || "").toLowerCase();
+    if (userType === "Bot" || login.endsWith("[bot]")) return false;
+    const txt = (comment.body || "").trim();
     if (!txt) return false;
     if (txt.includes("<!-- nomic-")) return false;
     if (/^\/(vote|score|approve-score)\b/i.test(txt)) return false;
@@ -184,7 +188,7 @@
               required_ayes: calcRequired(prMode),
               votes,
               comments: comments
-                .filter((c) => isHumanComment(c.body))
+                .filter((c) => isHumanComment(c))
                 .map((c) => ({ user: c.user.login, body: c.body, created_at: c.created_at })),
               validationMarkdown: validationComment ? validationComment.body : null,
             };
@@ -201,7 +205,7 @@
             `/issues/${state.pending_turn.pr_number}/comments?per_page=100`
           );
           state.pending_turn.comments = comments
-            .filter((c) => isHumanComment(c.body))
+            .filter((c) => isHumanComment(c))
             .map((c) => ({ user: c.user.login, body: c.body, created_at: c.created_at }));
         } catch (_err) {
           state.pending_turn.comments = state.pending_turn.comments || [];

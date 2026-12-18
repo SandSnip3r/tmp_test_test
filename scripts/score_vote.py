@@ -59,6 +59,7 @@ def format_proposal_update_comment(state: dict, proposal: dict) -> str:
     ]
 
     lines = [
+        "<!-- nomic-bot -->",
         f"### 🧮 Score Proposal #{proposal['id']} (by `@{proposal['author']}`)",
         "",
         *score_lines,
@@ -81,6 +82,7 @@ def format_finalized_turn_comment(state: dict, entry: dict) -> str:
     ) or "none"
 
     lines = [
+        "<!-- nomic-bot -->",
         f"## ✅ Turn {entry['turn']} Finalized (Score Proposal #{entry['score_proposal_id']} Unanimous!)",
         "",
         f"- **Proposal:** #{entry['proposal_number']} ({entry['outcome']})",

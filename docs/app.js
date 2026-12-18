@@ -19,6 +19,105 @@
   let scoreDraft = null; // { [github]: number } initialized from current player scores
   let scoreDraftTurnKey = null;
   let scoreJustificationDraft = "";
+  let autoPollTimer = null;
+
+  const PENDING_CACHE_KEY = "vidya_nomic_pending_v1";
+  const PENDING_TTL_MS = 120000;
+
+  function loadPendingCache() {
+    try {
+      const raw = localStorage.getItem(PENDING_CACHE_KEY);
+      const parsed = raw ? JSON.parse(raw) : {};
+      const now = Date.now();
+      const prune = (obj) => {
+        const out = {};
+        for (const [k, v] of Object.entries(obj || {})) {
+          if (v && now - Number(v.ts || 0) < PENDING_TTL_MS) out[k] = v;
+        }
+        return out;
+      };
+      return {
+        votes: prune(parsed.votes),
+        scoreSubmits: prune(parsed.scoreSubmits),
+        scoreApprovals: prune(parsed.scoreApprovals),
+      };
+    } catch (_e) {
+      return { votes: {}, scoreSubmits: {}, scoreApprovals: {} };
+    }
+  }
+
+  function savePendingCache(cache) {
+    try {
+      localStorage.setItem(PENDING_CACHE_KEY, JSON.stringify(cache));
+    } catch (_e) {
+      // Ignore storage quota errors
+    }
+  }
+
+  function reconcilePendingCache(view) {
+    const cache = loadPendingCache();
+    let dirty = false;
+    const openPrNum = view.openPr ? String(view.openPr.number) : null;
+    for (const key of Object.keys(cache.votes)) {
+      const prNum = key.split(":")[0];
+      if (prNum !== openPrNum) {
+        delete cache.votes[key];
+        dirty = true;
+      }
+    }
+
+    const pt = view.state.status === "awaiting_score" ? view.state.pending_turn : null;
+    const ptPrNum = pt ? String(pt.pr_number) : null;
+    const ptProposals = pt ? pt.score_proposals || [] : [];
+
+    for (const prNum of Object.keys(cache.scoreSubmits)) {
+      if (prNum !== ptPrNum || ptProposals.length > Number(cache.scoreSubmits[prNum].countBefore || 0)) {
+        delete cache.scoreSubmits[prNum];
+        dirty = true;
+      }
+    }
+
+    for (const key of Object.keys(cache.scoreApprovals)) {
+      const [prNum, propIdStr, userLower] = key.split(":");
+      const prop = ptProposals.find((p) => String(p.id) === propIdStr);
+      const alreadyRecorded =
+        prop && (prop.approvals || []).some((a) => a.toLowerCase() === userLower);
+      if (prNum !== ptPrNum || alreadyRecorded) {
+        delete cache.scoreApprovals[key];
+        dirty = true;
+      }
+    }
+
+    if (dirty) savePendingCache(cache);
+    return cache;
+  }
+
+  function hasActivePendingWork(view, cache) {
+    if (useMock) return false;
+    if (view.openPr) {
+      const players = view.state.players.filter((p) => p.active !== false);
+      const prNum = view.openPr.number;
+      const allVoted = players.every((p) => {
+        const cached = cache.votes[`${prNum}:${p.github.toLowerCase()}`];
+        const v = cached ? cached.vote : view.openPr.votes[p.github];
+        return v === "aye" || v === "nay";
+      });
+      if (allVoted) return true;
+    }
+    if (Object.keys(cache.scoreSubmits).length > 0) return true;
+    if (Object.keys(cache.scoreApprovals).length > 0) return true;
+    return false;
+  }
+
+  function scheduleAutoPoll(shouldPoll) {
+    clearTimeout(autoPollTimer);
+    autoPollTimer = null;
+    if (shouldPoll) {
+      autoPollTimer = setTimeout(() => {
+        refresh(true);
+      }, 4000);
+    }
+  }
 
   const $ = (id) => document.getElementById(id);
 
@@ -102,13 +201,15 @@
     render();
   }
 
-  async function refresh() {
+  async function refresh(silent = false) {
     try {
       currentView = await backend.loadView();
+      const cache = reconcilePendingCache(currentView);
       syncScoreDraft();
       render();
+      scheduleAutoPoll(hasActivePendingWork(currentView, cache));
     } catch (err) {
-      toast(`Error: ${err.message}`);
+      if (!silent) toast(`Error: ${err.message}`);
     }
   }
 
@@ -264,11 +365,21 @@
         ? '<span class="badge badge-green">✅ Adopted</span>'
         : '<span class="badge badge-red">❌ Defeated</span>';
 
+    const cache = loadPendingCache();
     const proposals = pt.score_proposals || [];
+    const scoreSubmitPending = Boolean(cache.scoreSubmits[String(pt.pr_number)]);
+    let unanimousPending = false;
+
     const proposalsHtml = proposals.length
       ? proposals
           .map((sp) => {
             const approvedSet = new Set((sp.approvals || []).map((a) => a.toLowerCase()));
+            const approvalKey = currentUser
+              ? `${pt.pr_number}:${sp.id}:${currentUser.toLowerCase()}`
+              : null;
+            const iPendingApprove = Boolean(approvalKey && cache.scoreApprovals[approvalKey]);
+            if (iPendingApprove) approvedSet.add(currentUser.toLowerCase());
+            if (iPendingApprove && approvedSet.size >= players.length) unanimousPending = true;
             const iApproved = currentUser && approvedSet.has(currentUser.toLowerCase());
             const scoreLines = players
               .map((p) => {
@@ -287,7 +398,9 @@
 
             const approversStr = (sp.approvals || []).map((a) => `@${a}`).join(", ");
             const approveAction = isPlayer
-              ? iApproved
+              ? iPendingApprove
+                ? `<span class="badge badge-amber">⏳ Approval submitted…</span>`
+                : iApproved
                 ? `<span class="badge badge-green">✓ You Approved</span>`
                 : `<button class="btn btn-green btn-sm" type="button" data-approve-score="${sp.id}">👍 Approve Proposal #${sp.id}</button>`
               : "";
@@ -353,12 +466,18 @@
             <label for="score-justification">Justification (optional)</label>
             <input id="score-justification" type="text" value="${esc(scoreJustificationDraft)}" placeholder="e.g., Rolled ${esc(rollsStr)}, added to ${esc(pt.proposer_name)}'s score" />
           </div>
-          <button id="btn-propose-scores" class="btn btn-primary" style="width:100%;" type="button">
-            🧮 Submit Score Proposal
+          <button id="btn-propose-scores" class="btn btn-primary" style="width:100%;" type="button" ${scoreSubmitPending || unanimousPending ? "disabled" : ""}>
+            ${scoreSubmitPending ? "⏳ Submitting Score Proposal…" : "🧮 Submit Score Proposal"}
           </button>
         </div>
       `
       : `<p style="font-size:12.5px;color:var(--text-muted);margin-top:8px;">Log in as an active player to propose or approve scores.</p>`;
+
+    const pendingScoreBanner = unanimousPending
+      ? `<div class="alert alert-green" style="margin-bottom:12px;">⏳ Unanimous approval submitted — updating scores &amp; advancing turn…</div>`
+      : scoreSubmitPending
+      ? `<div class="alert alert-purple" style="margin-bottom:12px;">⏳ Submitting your score proposal — refreshing automatically…</div>`
+      : "";
 
     const commentsHtml = (pt.comments || [])
       .map(
@@ -382,6 +501,7 @@
           The first score proposal to receive <strong>unanimous approval</strong> (${players.length}/${players.length}) will be applied and advance the turn.
         </div>
 
+        ${pendingScoreBanner}
         ${proposalsHtml}
         ${scoreInputsHtml}
 
@@ -547,12 +667,22 @@
       ? `<p style="margin:0 0 10px;font-size:13.5px;"><em>${esc(pr.rationale)}</em></p>`
       : "";
 
-    const ayesCount = activePlayers.filter((p) => pr.votes[p.github] === "aye").length;
+    const cache = loadPendingCache();
+    const effectiveVotes = { ...pr.votes };
+    for (const p of activePlayers) {
+      const cached = cache.votes[`${pr.number}:${p.github.toLowerCase()}`];
+      if (cached) effectiveVotes[p.github] = cached.vote;
+    }
+
+    const ayesCount = activePlayers.filter((p) => effectiveVotes[p.github] === "aye").length;
+    const allVoted = activePlayers.every(
+      (p) => effectiveVotes[p.github] === "aye" || effectiveVotes[p.github] === "nay"
+    );
     const reqAyes = pr.required_ayes ?? activePlayers.length;
 
     const voteRows = activePlayers
       .map((p) => {
-        const v = pr.votes[p.github] || "pending";
+        const v = effectiveVotes[p.github] || "pending";
         const badge =
           v === "aye"
             ? '<span class="badge badge-green">👍 Aye</span>'
@@ -563,21 +693,30 @@
       })
       .join("");
 
-    const myVote = currentUser ? pr.votes[currentUser] : null;
+    const myVote = currentUser
+      ? effectiveVotes[
+          activePlayers.find((p) => p.github.toLowerCase() === currentUser.toLowerCase())?.github || currentUser
+        ]
+      : null;
     const isPlayer = currentUser && activePlayers.some((p) => p.github.toLowerCase() === currentUser.toLowerCase());
+
+    const resolvingBanner = allVoted
+      ? `<div class="alert alert-amber" style="margin-top:12px;">⏳ All players have voted — resolving proposal &amp; rolling the die…</div>`
+      : "";
 
     const voteButtons = isPlayer
       ? `
+        ${resolvingBanner}
         <div class="btn-row" style="margin-top:12px;">
-          <button id="btn-vote-aye" class="btn btn-green" style="flex:1;" type="button">
-            👍 Vote Aye ${myVote === "aye" ? "(Current)" : ""}
+          <button id="btn-vote-aye" class="btn btn-green" style="flex:1;" type="button" ${allVoted || myVote === "aye" ? "disabled" : ""}>
+            ${myVote === "aye" ? "✓ Voted Aye" : "👍 Vote Aye"}
           </button>
-          <button id="btn-vote-nay" class="btn btn-red" style="flex:1;" type="button">
-            👎 Vote Nay ${myVote === "nay" ? "(Current)" : ""}
+          <button id="btn-vote-nay" class="btn btn-red" style="flex:1;" type="button" ${allVoted || myVote === "nay" ? "disabled" : ""}>
+            ${myVote === "nay" ? "✓ Voted Nay" : "👎 Vote Nay"}
           </button>
         </div>
       `
-      : `<p style="font-size:12.5px;color:var(--text-muted);margin-top:10px;">Log in as an active player to vote.</p>`;
+      : `${resolvingBanner}<p style="font-size:12.5px;color:var(--text-muted);margin-top:10px;">Log in as an active player to vote.</p>`;
 
     const commentsHtml = (pr.comments || [])
       .map(
@@ -834,15 +973,29 @@
     const voteAye = $("btn-vote-aye");
     const voteNay = $("btn-vote-nay");
     const handleVote = async (v) => {
+      const prNum = currentView.openPr.number;
+      const user = currentView.currentUser;
+      const cache = loadPendingCache();
+      if (user && !useMock) {
+        cache.votes[`${prNum}:${user.toLowerCase()}`] = { vote: v, ts: Date.now() };
+        savePendingCache(cache);
+        renderPlayTab();
+      }
       try {
-        const res = await backend.castVote(v, currentView.openPr.number);
+        const res = await backend.castVote(v, prNum);
         await refresh();
         if (res.pendingTurn) {
           toast(`🎲 Rule vote ${res.pendingTurn.outcome}! Rolled ${res.pendingTurn.dice_total} — Step 2 score vote open.`);
         } else {
-          toast(`Rule vote recorded: ${v.toUpperCase()}`);
+          toast(`Vote recorded: ${v.toUpperCase()}`);
         }
       } catch (err) {
+        if (user && !useMock) {
+          const rollback = loadPendingCache();
+          delete rollback.votes[`${prNum}:${user.toLowerCase()}`];
+          savePendingCache(rollback);
+          renderPlayTab();
+        }
         toast(`Error: ${err.message}`);
       }
     };
@@ -891,9 +1044,16 @@
     const proposeScoresBtn = $("btn-propose-scores");
     if (proposeScoresBtn) {
       proposeScoresBtn.addEventListener("click", async () => {
+        const pt = currentView.state.pending_turn;
+        const prNum = pt?.pr_number;
+        const countBefore = (pt?.score_proposals || []).length;
+        if (prNum && !useMock) {
+          const cache = loadPendingCache();
+          cache.scoreSubmits[String(prNum)] = { countBefore, ts: Date.now() };
+          savePendingCache(cache);
+          renderPlayTab();
+        }
         try {
-          proposeScoresBtn.disabled = true;
-          const prNum = currentView.state.pending_turn?.pr_number;
           const res = await backend.proposeScores(scoreDraft, scoreJustificationDraft, prNum);
           scoreJustificationDraft = "";
           await refresh();
@@ -903,8 +1063,13 @@
             toast("🧮 Score proposal submitted (auto-approved by you)!");
           }
         } catch (err) {
+          if (prNum && !useMock) {
+            const rollback = loadPendingCache();
+            delete rollback.scoreSubmits[String(prNum)];
+            savePendingCache(rollback);
+            renderPlayTab();
+          }
           toast(`Error: ${err.message}`);
-          proposeScoresBtn.disabled = false;
         }
       });
     }
@@ -913,9 +1078,16 @@
     document.querySelectorAll("[data-approve-score]").forEach((btn) => {
       btn.addEventListener("click", async () => {
         const id = Number(btn.dataset.approveScore);
+        const prNum = currentView.state.pending_turn?.pr_number;
+        const user = currentView.currentUser;
+        const key = prNum && user ? `${prNum}:${id}:${user.toLowerCase()}` : null;
+        if (key && !useMock) {
+          const cache = loadPendingCache();
+          cache.scoreApprovals[key] = { ts: Date.now() };
+          savePendingCache(cache);
+          renderPlayTab();
+        }
         try {
-          btn.disabled = true;
-          const prNum = currentView.state.pending_turn?.pr_number;
           const res = await backend.approveScoreProposal(id, prNum);
           await refresh();
           if (res.finalized) {
@@ -924,8 +1096,13 @@
             toast(`👍 Approved Score Proposal #${id}`);
           }
         } catch (err) {
+          if (key && !useMock) {
+            const rollback = loadPendingCache();
+            delete rollback.scoreApprovals[key];
+            savePendingCache(rollback);
+            renderPlayTab();
+          }
           toast(`Error: ${err.message}`);
-          btn.disabled = false;
         }
       });
     });

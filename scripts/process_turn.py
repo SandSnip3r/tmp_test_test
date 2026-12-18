@@ -25,6 +25,7 @@ def format_phase1_comment(state: dict, pending: dict) -> str:
         roll_display = f"**{pending['dice_total']}**"
 
     lines = [
+        "<!-- nomic-bot -->",
         f"## 🎲 Proposal #{pending['proposal_number']} {outcome_str} — Die Rolled!",
         "",
         f"- **Proposer:** {pending['proposer_name']} (`@{pending['proposer']}`)",
